@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Checkers Pro — Offline Draughts</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./main.css">
+</head>
+<body class="theme-wood flex flex-col min-h-screen">
+
+  <!-- Ambient Seasonal Decor Layer -->
+  <div id="theme-decor-layer"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="relative z-20 w-full max-w-6xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-lg" style="background: var(--accent);">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <circle cx="12" cy="12" r="5" fill="currentColor" opacity="0.85"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-none">CHECKERS PRO</h1>
+        <span class="text-[11px] font-medium opacity-70 tracking-wider uppercase" id="header-subtitle">8×8 Standard • Offline</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="btn-tutorial" class="panel-card px-3 py-2 rounded-xl hover:bg-white/10 transition text-xs sm:text-sm font-semibold">
+        How to Play
+      </button>
+
+      <!-- Sound Toggle -->
+      <button id="btn-sound" title="Toggle Sound" class="panel-card p-2.5 rounded-xl hover:bg-white/10 transition flex items-center justify-center">
+        <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="icon-sound-off" class="w-5 h-5 hidden text-red-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+      </button>
+
+      <!-- Score History Button -->
+      <button id="btn-history" class="panel-card px-3 py-2 rounded-xl hover:bg-white/10 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
+        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+        <span class="hidden sm:inline">History</span>
+      </button>
+
+      <!-- Settings / Setup Button -->
+      <button id="btn-settings" class="panel-card px-3 py-2 rounded-xl hover:bg-white/10 transition flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+        </svg>
+        <span>Setup</span>
+      </button>
+
+      <!-- New Game Button -->
+      <button id="btn-new-game" class="btn-primary px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold shadow-md">
+        New Game
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Stage -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-4 py-2 flex flex-col lg:flex-row items-center justify-center gap-4 lg:gap-8">
+
+    <!-- Left / Top Player Card (Player 2 / AI) -->
+    <div class="w-full max-w-[520px] lg:w-64 flex flex-col gap-3 order-1">
+      <div id="card-p2" class="panel-card p-3.5 transition-all duration-200 border-2 border-transparent">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="openAvatarModal(2)" title="Change Player 2 Avatar" class="relative group w-11 h-11 rounded-full overflow-hidden border-2 border-white/25 shrink-0 bg-black/30">
+              <div id="p2-avatar-display" class="w-full h-full flex items-center justify-center"></div>
+              <div class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-[10px] font-bold">Edit</div>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="p2-name-display" class="font-bold text-sm truncate">Computer AI</span>
+                <span id="p2-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 font-semibold uppercase tracking-wide">Medium</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs opacity-75 mt-0.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--p2-color); border: 1px solid rgba(255,255,255,0.4);"></span>
+                <span>Pieces: <strong id="p2-pieces-count">12</strong></span>
+                <span>•</span>
+                <span>Moves: <strong id="p2-moves-left" class="text-emerald-400">7</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn Countdown Pill -->
+          <div id="p2-timer-box" class="px-2.5 py-1.5 rounded-xl bg-black/35 border border-white/10 text-center min-w-[54px] opacity-40 transition-opacity">
+            <div class="text-[9px] uppercase tracking-wider opacity-70">Time</div>
+            <div id="p2-timer-val" class="text-sm font-extrabold tabular-nums">30s</div>
+          </div>
+        </div>
+
+        <!-- Captured Pieces Row -->
+        <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
+          <span class="opacity-65">Captured:</span>
+          <div id="p2-captured-tray" class="flex items-center gap-1 flex-wrap justify-end min-h-[16px]"></div>
+        </div>
+      </div>
+
+      <!-- Desktop Rule Badges & Status -->
+      <div class="hidden lg:flex flex-col gap-2 panel-card p-3.5 text-xs">
+        <div class="font-bold uppercase tracking-wider opacity-60 text-[10px]">Active Rules</div>
+        <div class="flex items-center justify-between">
+          <span class="opacity-80">Mandatory Captures</span>
+          <span id="badge-mandatory" class="font-bold text-emerald-400">ON</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="opacity-80">Backward Captures</span>
+          <span class="font-bold text-emerald-400">ENABLED</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="opacity-80">Turn Timer</span>
+          <span id="badge-timer" class="font-bold">30s</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="opacity-80">Board Format</span>
+          <span id="badge-board" class="font-bold">8×8 Standard</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center Board Stage -->
+    <div class="flex flex-col items-center justify-center order-2">
+      <!-- Live Status Banner -->
+      <div id="status-banner" class="mb-2.5 px-4 py-1.5 rounded-full panel-card text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm">
+        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="status-text">Player 1's Turn</span>
+      </div>
+
+      <!-- The Board -->
+      <div class="board-frame">
+        <div id="board-grid" class="board-grid">
+          <!-- Squares rendered dynamically -->
+          <div id="pieces-layer" class="pieces-layer"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right / Bottom Player Card (Player 1) -->
+    <div class="w-full max-w-[520px] lg:w-64 flex flex-col gap-3 order-3">
+      <div id="card-p1" class="panel-card p-3.5 transition-all duration-200 border-2 border-amber-400">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="openAvatarModal(1)" title="Change Player 1 Avatar" class="relative group w-11 h-11 rounded-full overflow-hidden border-2 border-white/25 shrink-0 bg-black/30">
+              <div id="p1-avatar-display" class="w-full h-full flex items-center justify-center"></div>
+              <div class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 flex items-center justify-center transition text-[10px] font-bold">Edit</div>
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span id="p1-name-display" class="font-bold text-sm truncate">Player 1</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 font-semibold uppercase tracking-wide">Human</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs opacity-75 mt-0.5">
+                <span class="inline-block w-2.5 h-2.5 rounded-full" style="background: var(--p1-color); border: 1px solid rgba(255,255,255,0.4);"></span>
+                <span>Pieces: <strong id="p1-pieces-count">12</strong></span>
+                <span>•</span>
+                <span>Moves: <strong id="p1-moves-left" class="text-emerald-400">7</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Turn Countdown Pill -->
+          <div id="p1-timer-box" class="px-2.5 py-1.5 rounded-xl bg-black/35 border border-white/10 text-center min-w-[54px] transition-opacity">
+            <div class="text-[9px] uppercase tracking-wider opacity-70">Time</div>
+            <div id="p1-timer-val" class="text-sm font-extrabold tabular-nums">30s</div>
+          </div>
+        </div>
+
+        <!-- Captured Pieces Row -->
+        <div class="mt-2.5 pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
+          <span class="opacity-65">Captured:</span>
+          <div id="p1-captured-tray" class="flex items-center gap-1 flex-wrap justify-end min-h-[16px]"></div>
+        </div>
+      </div>
+
+      <!-- Quick Action Bar -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-toggle-mandatory-quick" class="panel-card py-2.5 px-3 rounded-xl text-xs font-semibold hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+          <span>Mandatory:</span>
+          <strong id="quick-mandatory-label" class="text-emerald-400">ON</strong>
+        </button>
+        <button id="btn-theme-cycle" class="panel-card py-2.5 px-3 rounded-xl text-xs font-semibold hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+          <span>Theme:</span>
+          <strong id="quick-theme-label" class="capitalize">Wood</strong>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="modal-settings" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="panel-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h2 class="text-lg font-extrabold">Game Setup & Preferences</h2>
+        <button onclick="closeModal('modal-settings')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 mt-4 text-sm">
+        <!-- Opponent Mode -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5">Game Mode</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-mode="ai" class="opt-mode py-2.5 px-3 rounded-xl border border-white/15 font-semibold text-center transition">Vs Computer AI</button>
+            <button type="button" data-mode="pvp" class="opt-mode py-2.5 px-3 rounded-xl border border-white/15 font-semibold text-center transition">Two Players (Local)</button>
+          </div>
+        </div>
+
+        <!-- AI Difficulty Levels -->
+        <div id="ai-level-group">
+          <label class="block text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5">AI Difficulty Level</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-level="easy" class="opt-level py-2 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">Easy</button>
+            <button type="button" data-level="medium" class="opt-level py-2 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">Medium</button>
+            <button type="button" data-level="hard" class="opt-level py-2 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">Hard</button>
+            <button type="button" data-level="master" class="opt-level py-2 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">Master</button>
+          </div>
+        </div>
+
+        <!-- Board Types -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5">Board Type</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-board="6" class="opt-board py-2.5 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">
+              <div>Mini 6×6</div>
+              <div class="text-[10px] opacity-65 font-normal">6 pieces each</div>
+            </button>
+            <button type="button" data-board="8" class="opt-board py-2.5 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">
+              <div>Standard 8×8</div>
+              <div class="text-[10px] opacity-65 font-normal">12 pieces each</div>
+            </button>
+            <button type="button" data-board="10" class="opt-board py-2.5 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">
+              <div>International 10×10</div>
+              <div class="text-[10px] opacity-65 font-normal">20 pieces • Flying King</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Turn Countdown Timer -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5">Move Countdown Timer</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-timer="15" class="opt-timer py-2 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">15s</button>
+            <button type="button" data-timer="30" class="opt-timer py-2 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">30s</button>
+            <button type="button" data-timer="60" class="opt-timer py-2 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">60s</button>
+            <button type="button" data-timer="0" class="opt-timer py-2 px-2 rounded-xl border border-white/15 font-semibold text-xs text-center transition">Off</button>
+          </div>
+        </div>
+
+        <!-- Mandatory Moves Toggle -->
+        <div class="flex items-center justify-between p-3 rounded-xl bg-black/25 border border-white/10">
+          <div>
+            <div class="font-bold text-sm">Mandatory Captures</div>
+            <div class="text-xs opacity-70">Force players to jump when a capture is available</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="setting-mandatory" class="sr-only peer" checked>
+            <div class="w-11 h-6 bg-white/20 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+          </label>
+        </div>
+
+        <!-- Background Theme Selector -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5">Background & Board Theme</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-theme="wood" class="opt-theme py-2 px-3 rounded-xl border border-white/15 font-semibold text-xs flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-amber-700 border border-white/40"></span> Classic Wood
+            </button>
+            <button type="button" data-theme="slate" class="opt-theme py-2 px-3 rounded-xl border border-white/15 font-semibold text-xs flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-sky-500 border border-white/40"></span> Midnight Slate
+            </button>
+            <button type="button" data-theme="christmas" class="opt-theme py-2 px-3 rounded-xl border border-white/15 font-semibold text-xs flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-red-600 border border-green-400"></span> Christmas
+            </button>
+            <button type="button" data-theme="halloween" class="opt-theme py-2 px-3 rounded-xl border border-white/15 font-semibold text-xs flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-orange-500 border border-purple-400"></span> Halloween
+            </button>
+            <button type="button" data-theme="easter" class="opt-theme py-2 px-3 rounded-xl border border-white/15 font-semibold text-xs flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-pink-400 border border-yellow-200"></span> Easter
+            </button>
+          </div>
+        </div>
+
+        <!-- Player Profiles Quick Edit -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button type="button" onclick="openAvatarModal(1)" class="p-2.5 rounded-xl bg-black/25 border border-white/10 hover:bg-white/10 flex items-center gap-2 text-left">
+            <div id="settings-p1-avatar" class="w-8 h-8 rounded-full overflow-hidden shrink-0"></div>
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase opacity-60">Player 1</div>
+              <div id="settings-p1-name" class="text-xs font-bold truncate">Player 1</div>
+            </div>
+          </button>
+          <button type="button" onclick="openAvatarModal(2)" class="p-2.5 rounded-xl bg-black/25 border border-white/10 hover:bg-white/10 flex items-center gap-2 text-left">
+            <div id="settings-p2-avatar" class="w-8 h-8 rounded-full overflow-hidden shrink-0"></div>
+            <div class="min-w-0">
+              <div class="text-[10px] uppercase opacity-60">Player 2 / AI</div>
+              <div id="settings-p2-name" class="text-xs font-bold truncate">Computer AI</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-6 flex gap-2.5">
+        <button id="btn-apply-start" class="btn-primary flex-1 py-3 rounded-xl font-bold text-sm shadow-lg">
+          Apply & Start New Match
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PLAYER AVATAR & NAME MODAL ==================== -->
+  <div id="modal-avatar" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="panel-card w-full max-w-md p-5 sm:p-6 shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <h2 id="avatar-modal-title" class="text-lg font-extrabold">Customize Player 1</h2>
+        <button onclick="closeModal('modal-avatar')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider opacity-70 mb-1">Display Name</label>
+          <input type="text" id="input-player-name" maxlength="18" class="w-full px-3.5 py-2.5 rounded-xl bg-black/35 border border-white/15 text-sm font-semibold focus:outline-none focus:border-amber-400" placeholder="Enter name...">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider opacity-70 mb-2">Choose Built-in Avatar</label>
+          <div id="preset-avatars-grid" class="grid grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="pt-2 border-t border-white/10">
+          <label class="block text-xs font-bold uppercase tracking-wider opacity-70 mb-1.5">Or Upload Custom Image (Offline)</label>
+          <label class="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border border-dashed border-white/30 hover:border-amber-400 hover:bg-white/5 cursor-pointer text-xs font-semibold transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+            <span>Select Image File from Device</span>
+            <input type="file" id="input-avatar-upload" accept="image/*" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal('modal-avatar')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">Cancel</button>
+        <button id="btn-save-avatar" class="btn-primary px-5 py-2.5 rounded-xl text-xs font-bold">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCORE HISTORY MODAL ==================== -->
+  <div id="modal-history" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="panel-card w-full max-w-xl max-h-[88vh] flex flex-col p-5 sm:p-6 shadow-2xl border border-white/15">
+      <div class="flex items-center justify-between pb-3 border-b border-white/10">
+        <div>
+          <h2 class="text-lg font-extrabold">Match Score History</h2>
+          <p class="text-xs opacity-65">Saved locally on your device for offline play</p>
+        </div>
+        <button onclick="closeModal('modal-history')" class="p-1.5 rounded-lg hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Summary Stats -->
+      <div class="grid grid-cols-3 gap-2.5 my-4 text-center">
+        <div class="p-3 rounded-xl bg-black/25 border border-white/10">
+          <div class="text-xl font-extrabold text-emerald-400" id="stat-p1-wins">0</div>
+          <div class="text-[11px] opacity-70 font-semibold">Player 1 Wins</div>
+        </div>
+        <div class="p-3 rounded-xl bg-black/25 border border-white/10">
+          <div class="text-xl font-extrabold text-amber-400" id="stat-p2-wins">0</div>
+          <div class="text-[11px] opacity-70 font-semibold">P2 / AI Wins</div>
+        </div>
+        <div class="p-3 rounded-xl bg-black/25 border border-white/10">
+          <div class="text-xl font-extrabold text-sky-400" id="stat-total-games">0</div>
+          <div class="text-[11px] opacity-70 font-semibold">Total Matches</div>
+        </div>
+      </div>
+
+      <!-- Match List -->
+      <div id="history-list" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[160px]">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+        <button id="btn-clear-history" class="text-xs font-semibold text-red-400 hover:text-red-300 px-3 py-2 rounded-lg hover:bg-red-500/10 transition">
+          Clear History
+        </button>
+        <button onclick="closeModal('modal-history')" class="btn-primary px-5 py-2 rounded-xl text-xs font-bold">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GAME OVER VICTORY MODAL ==================== -->
+  <div id="modal-gameover" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="panel-card w-full max-w-sm p-6 text-center shadow-2xl border border-white/20">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-2xl flex items-center justify-center shadow-lg" style="background: var(--accent);">
+        <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+        </svg>
+      </div>
+      <h2 id="gameover-title" class="text-2xl font-extrabold">Player 1 Wins!</h2>
+      <p id="gameover-reason" class="text-xs opacity-75 mt-1">All opponent pieces captured</p>
+
+      <div class="my-4 p-3 rounded-xl bg-black/30 border border-white/10 flex justify-around text-xs">
+        <div>
+          <div class="opacity-65">Total Turns</div>
+          <div id="gameover-turns" class="font-extrabold text-sm mt-0.5">24</div>
+        </div>
+        <div class="border-l border-white/10"></div>
+        <div>
+          <div class="opacity-65">Board</div>
+          <div id="gameover-board" class="font-extrabold text-sm mt-0.5">8×8</div>
+        </div>
+      </div>
+
+      <div class="flex gap-2.5">
+        <button onclick="closeModal('modal-gameover'); openHistoryModal();" class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">
+          Scoreboard
+        </button>
+        <button onclick="closeModal('modal-gameover'); initGame();" class="btn-primary flex-1 py-2.5 rounded-xl text-xs font-bold shadow-lg">
+          Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BEGINNER TUTORIAL ==================== -->
+  <div id="modal-tutorial" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="panel-card w-full max-w-md p-5 sm:p-6 shadow-2xl border border-white/20 tutorial-card">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <div class="text-[10px] uppercase tracking-[0.2em] font-bold text-amber-400">Beginner's guide</div>
+          <h2 id="tutorial-title" class="text-xl font-extrabold mt-1">Learn to play Checkers</h2>
+        </div>
+        <button id="btn-tutorial-close" aria-label="Close tutorial" class="p-1.5 rounded-lg hover:bg-white/10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="mt-5 h-1.5 rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
+        <div id="tutorial-progress" class="h-full rounded-full bg-amber-400 transition-all duration-300" style="width: 16.67%"></div>
+      </div>
+      <div class="mt-5 min-h-[150px]">
+        <div id="tutorial-step-count" class="text-[10px] uppercase tracking-wider opacity-60 font-bold"></div>
+        <h3 id="tutorial-step-title" class="text-lg font-bold mt-1"></h3>
+        <p id="tutorial-step-description" class="text-sm leading-relaxed opacity-80 mt-2"></p>
+        <div id="tutorial-tip" class="mt-4 p-3 rounded-xl bg-black/25 border border-white/10 text-xs leading-relaxed"></div>
+      </div>
+      <div class="mt-5 flex items-center justify-between gap-2">
+        <button id="btn-tutorial-skip" class="px-3 py-2 rounded-lg text-xs font-semibold opacity-70 hover:opacity-100">Skip guide</button>
+        <div class="flex gap-2">
+          <button id="btn-tutorial-prev" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold">Back</button>
+          <button id="btn-tutorial-next" class="btn-primary px-4 py-2 rounded-lg text-xs font-bold">Next</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-black/90 text-white text-xs font-semibold shadow-xl border border-white/15 opacity-0 pointer-events-none transition-opacity duration-200">
+    Notification
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. OFFLINE WEB AUDIO API SOUND SYNTHESIZER
+     * Zero external sound URLs — pure procedural acoustic effects.
+     * ============================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playDrop() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Sharp wooden/stone tap transient
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(58, now + 0.065);
+
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+
+      playCapture() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // Crisp double snap impact
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.11);
+
+        gain.gain.setValueAtTime(0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      playKing() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.25, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.22);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.24);
+        });
+      }
+
+      playTick() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.045);
+      }
+
+      playTimeout() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      playWin() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const chord = [523.25, 659.25, 783.99, 1046.50];
+        chord.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.25, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.4);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.42);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /**
+     * ============================================================================
+     * 2. BUILT-IN SVG AVATARS & LOCAL STORAGE STATE
+     * ============================================================================
+     */
+    const PRESET_AVATARS = [
+      { id: 'knight', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#dc2626"/><circle cx="32" cy="24" r="12" fill="#fde047"/><path d="M16 54c0-10 7-16 16-16s16 6 16 16" fill="#fef08a"/></svg>` },
+      { id: 'bot', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#0284c7"/><rect x="16" y="18" width="32" height="26" rx="6" fill="#e2e8f0"/><circle cx="25" cy="30" r="4" fill="#0f172a"/><circle cx="39" cy="30" r="4" fill="#0f172a"/><rect x="24" y="38" width="16" height="3" rx="1.5" fill="#0f172a"/></svg>` },
+      { id: 'fox', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#ea580c"/><polygon points="14,14 26,28 14,34" fill="#fff"/><polygon points="50,14 38,28 50,34" fill="#fff"/><circle cx="32" cy="36" r="16" fill="#ffedd5"/><circle cx="26" cy="33" r="2.5" fill="#1e293b"/><circle cx="38" cy="33" r="2.5" fill="#1e293b"/></svg>` },
+      { id: 'owl', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#6d28d9"/><circle cx="24" cy="28" r="9" fill="#fef08a"/><circle cx="40" cy="28" r="9" fill="#fef08a"/><circle cx="24" cy="28" r="4" fill="#1e1b4b"/><circle cx="40" cy="28" r="4" fill="#1e1b4b"/><polygon points="32,33 28,40 36,40" fill="#f97316"/></svg>` },
+      { id: 'santa', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#15803d"/><circle cx="32" cy="34" r="14" fill="#fed7aa"/><path d="M18 28c0-10 28-10 28 0" fill="#dc2626"/><circle cx="32" cy="16" r="4" fill="#fff"/><path d="M20 38c4 12 20 12 24 0" fill="#fff"/></svg>` },
+      { id: 'pumpkin', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#3b0764"/><ellipse cx="32" cy="35" rx="18" ry="15" fill="#f97316"/><polygon points="24,31 28,35 21,35" fill="#fef08a"/><polygon points="40,31 43,35 36,35" fill="#fef08a"/><rect x="30" y="15" width="4" height="6" fill="#16a34a"/></svg>` },
+      { id: 'bunny', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#ec4899"/><ellipse cx="25" cy="18" rx="4" ry="12" fill="#fff"/><ellipse cx="39" cy="18" rx="4" ry="12" fill="#fff"/><circle cx="32" cy="38" r="14" fill="#fff"/><circle cx="27" cy="35" r="2.2" fill="#1f2937"/><circle cx="37" cy="35" r="2.2" fill="#1f2937"/></svg>` },
+      { id: 'crown', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" fill="#1e293b"/><polygon points="14,44 18,22 28,33 32,18 36,33 46,22 50,44" fill="#fbbf24"/></svg>` }
+    ];
+
+    const STORAGE_KEY_SETTINGS = 'checkers_pro_settings_v1';
+    const STORAGE_KEY_HISTORY = 'checkers_pro_history_v1';
+
+    const DEFAULT_SETTINGS = {
+      mode: 'ai',           // 'ai' | 'pvp'
+      aiLevel: 'medium',    // 'easy' | 'medium' | 'hard' | 'master'
+      boardSize: 8,         // 6 | 8 | 10
+      turnTimer: 30,        // 0 | 15 | 30 | 60
+      mandatory: true,
+      theme: 'wood',        // 'wood' | 'slate' | 'christmas' | 'halloween' | 'easter'
+      p1Name: 'Player 1',
+      p2Name: 'Computer AI',
+      p1Avatar: { type: 'preset', value: 'knight' },
+      p2Avatar: { type: 'preset', value: 'bot' }
+    };
+
+    let settings = loadSettings();
+    let matchHistory = loadHistory();
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+      } catch (e) {}
+      return { ...DEFAULT_SETTINGS };
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+      } catch (e) {}
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(matchHistory));
+      } catch (e) {}
+    }
+
+    /**
+     * ============================================================================
+     * 3. CORE GAME ENGINE STATE & RULES (BACKWARD CAPTURES, MULTI-JUMP TREES)
+     * ============================================================================
+     */
+    let board = [];          // 2D array: null or { id, player: 1|2, king: boolean }
+    let pieceElements = new Map(); // piece.id -> DOM element
+    let nextPieceId = 1;
+
+    let currentTurn = 1;     // 1 (Bottom, moves Up -1) | 2 (Top, moves Down +1)
+    let selectedPiecePos = null; // { r, c }
+    let validMoves = [];     // List of move sequences: { from: {r,c}, steps: [{r,c}], captures: [{r,c}], to: {r,c} }
+    let isAnimating = false;
+    let isTutorialOpen = false;
+    let gameOver = false;
+    let turnCount = 0;
+    let lastMoveSquares = []; // [{r,c}, {r,c}]
+
+    let capturedByP1 = 0;
+    let capturedByP2 = 0;
+    let celebrationTimeout = null;
+
+    // Countdown Timer State
+    let timeRemaining = 30;
+    let timerInterval = null;
+
+    /**
+     * Initialize or restart the match
+     */
+    function initGame() {
+      clearInterval(timerInterval);
+      clearTimeout(celebrationTimeout);
+      document.querySelectorAll('.confetti-piece').forEach(particle => particle.remove());
+      document.getElementById('modal-gameover').classList.remove('celebrating');
+      isAnimating = false;
+      gameOver = false;
+      currentTurn = 1;
+      selectedPiecePos = null;
+      lastMoveSquares = [];
+      turnCount = 0;
+      capturedByP1 = 0;
+      capturedByP2 = 0;
+      nextPieceId = 1;
+      pieceElements.clear();
+
+      const size = settings.boardSize;
+      board = Array.from({ length: size }, () => Array(size).fill(null));
+
+      // Determine starting rows per board size
+      const fillRows = size === 6 ? 2 : (size === 8 ? 3 : 4);
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if ((r + c) % 2 === 1) {
+            if (r < fillRows) {
+              board[r][c] = { id: nextPieceId++, player: 2, king: false };
+            } else if (r >= size - fillRows) {
+              board[r][c] = { id: nextPieceId++, player: 1, king: false };
+            }
+          }
+        }
+      }
+
+      applyTheme(settings.theme);
+      renderBoardGrid();
+      syncPiecesDOM(true);
+      computeTurnState();
+      startTurnTimer();
+      updateUI();
+    }
+
+    /**
+     * Generate all legal move sequences for a given board state and player.
+     * Supports backward captures for ALL pieces, optional mandatory captures,
+     * and flying kings on 10x10 International Draughts.
+     */
+    function generateAllLegalMoves(boardState, player, mandatoryRule = settings.mandatory) {
+      const size = boardState.length;
+      const flyingKing = (size === 10);
+      let allCaptures = [];
+      let allSteps = [];
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const piece = boardState[r][c];
+          if (!piece || piece.player !== player) continue;
+
+          // 1. Find all multi-jump capture chains starting from (r, c)
+          const chains = findCaptureChains(boardState, r, c, piece, flyingKing, []);
+          allCaptures.push(...chains);
+
+          // 2. Find simple non-capturing steps
+          const steps = findSimpleMoves(boardState, r, c, piece, flyingKing);
+          allSteps.push(...steps);
+        }
+      }
+
+      if (mandatoryRule && allCaptures.length > 0) {
+        return allCaptures;
+      }
+      return [...allCaptures, ...allSteps];
+    }
+
+    /**
+     * Find simple non-capturing moves
+     */
+    function findSimpleMoves(boardState, r, c, piece, flyingKing) {
+      const size = boardState.length;
+      const moves = [];
+      const dirs = piece.king
+        ? [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+        : (piece.player === 1 ? [[-1, -1], [-1, 1]] : [[1, -1], [1, 1]]);
+
+      for (const [dr, dc] of dirs) {
+        let nr = r + dr;
+        let nc = c + dc;
+        if (piece.king && flyingKing) {
+          while (inBounds(nr, nc, size) && boardState[nr][nc] === null) {
+            moves.push({
+              from: { r, c },
+              to: { r: nr, c: nc },
+              steps: [{ r: nr, c: nc }],
+              captures: []
+            });
+            nr += dr;
+            nc += dc;
+          }
+        } else {
+          if (inBounds(nr, nc, size) && boardState[nr][nc] === null) {
+            moves.push({
+              from: { r, c },
+              to: { r: nr, c: nc },
+              steps: [{ r: nr, c: nc }],
+              captures: []
+            });
+          }
+        }
+      }
+      return moves;
+    }
+
+    /**
+     * Recursively discover all sequential capture jump paths.
+     * Note: Regular pieces CAN capture both forwards AND backwards in all 4 diagonals!
+     */
+    function findCaptureChains(boardState, r, c, piece, flyingKing, alreadyCaptured) {
+      const size = boardState.length;
+      const dirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]]; // All 4 diagonals allow backward capture!
+      let results = [];
+
+      for (const [dr, dc] of dirs) {
+        if (piece.king && flyingKing) {
+          // Flying king scans along diagonal for enemy piece, then any empty landing square beyond
+          let scanR = r + dr;
+          let scanC = c + dc;
+          while (inBounds(scanR, scanC, size) && boardState[scanR][scanC] === null) {
+            scanR += dr;
+            scanC += dc;
+          }
+          if (inBounds(scanR, scanC, size)) {
+            const target = boardState[scanR][scanC];
+            const isAlreadyCaptured = alreadyCaptured.some(p => p.r === scanR && p.c === scanC);
+            if (target && target.player !== piece.player && !isAlreadyCaptured) {
+              let landR = scanR + dr;
+              let landC = scanC + dc;
+              while (inBounds(landR, landC, size) && boardState[landR][landC] === null) {
+                const nextCaptured = [...alreadyCaptured, { r: scanR, c: scanC }];
+                const nextBoard = cloneBoard(boardState);
+                nextBoard[landR][landC] = nextBoard[r][c];
+                nextBoard[r][c] = null;
+
+                const subChains = findCaptureChains(nextBoard, landR, landC, piece, flyingKing, nextCaptured);
+                if (subChains.length === 0) {
+                  results.push({
+                    from: { r, c },
+                    to: { r: landR, c: landC },
+                    steps: [{ r: landR, c: landC }],
+                    captures: [{ r: scanR, c: scanC }]
+                  });
+                } else {
+                  for (const sub of subChains) {
+                    results.push({
+                      from: { r, c },
+                      to: sub.to,
+                      steps: [{ r: landR, c: landC }, ...sub.steps],
+                      captures: [{ r: scanR, c: scanC }, ...sub.captures]
+                    });
+                  }
+                }
+                landR += dr;
+                landC += dc;
+              }
+            }
+          }
+        } else {
+          // Standard single-hop jump over adjacent enemy onto empty landing square
+          const midR = r + dr;
+          const midC = c + dc;
+          const landR = r + dr * 2;
+          const landC = c + dc * 2;
+
+          if (inBounds(landR, landC, size)) {
+            const target = boardState[midR][midC];
+            const isAlreadyCaptured = alreadyCaptured.some(p => p.r === midR && p.c === midC);
+            if (target && target.player !== piece.player && !isAlreadyCaptured && boardState[landR][landC] === null) {
+              const nextCaptured = [...alreadyCaptured, { r: midR, c: midC }];
+              const nextBoard = cloneBoard(boardState);
+              nextBoard[landR][landC] = nextBoard[r][c];
+              nextBoard[r][c] = null;
+
+              const subChains = findCaptureChains(nextBoard, landR, landC, piece, flyingKing, nextCaptured);
+              if (subChains.length === 0) {
+                results.push({
+                  from: { r, c },
+                  to: { r: landR, c: landC },
+                  steps: [{ r: landR, c: landC }],
+                  captures: [{ r: midR, c: midC }]
+                });
+              } else {
+                for (const sub of subChains) {
+                  results.push({
+                    from: { r, c },
+                    to: sub.to,
+                    steps: [{ r: landR, c: landC }, ...sub.steps],
+                    captures: [{ r: midR, c: midC }, ...sub.captures]
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      return results;
+    }
+
+    function inBounds(r, c, size) {
+      return r >= 0 && r < size && c >= 0 && c < size;
+    }
+
+    function cloneBoard(b) {
+      return b.map(row => row.map(cell => (cell ? { ...cell } : null)));
+    }
+
+    /**
+     * Compute valid moves for the active turn, check win/loss conditions, and trigger AI if needed.
+     */
+    function computeTurnState() {
+      validMoves = generateAllLegalMoves(board, currentTurn, settings.mandatory);
+
+      // Update Remaining Moves counters for both players
+      const p1Moves = currentTurn === 1 ? validMoves.length : generateAllLegalMoves(board, 1, settings.mandatory).length;
+      const p2Moves = currentTurn === 2 ? validMoves.length : generateAllLegalMoves(board, 2, settings.mandatory).length;
+      document.getElementById('p1-moves-left').textContent = p1Moves;
+      document.getElementById('p2-moves-left').textContent = p2Moves;
+
+      // Check if current player has zero moves left -> opponent wins
+      if (validMoves.length === 0) {
+        const winner = currentTurn === 1 ? 2 : 1;
+        endMatch(winner, 'No valid moves remaining');
+        return;
+      }
+
+      // Highlight mandatory pieces if captures exist
+      highlightSquaresAndPieces();
+
+      // Trigger AI if it's Player 2's turn in AI mode
+      if (!gameOver && !isTutorialOpen && settings.mode === 'ai' && currentTurn === 2) {
+        setTimeout(() => {
+          if (!gameOver && !isTutorialOpen && currentTurn === 2 && !isAnimating) {
+            makeAIMove();
+          }
+        }, 420);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. STEP-BY-STEP SEQUENTIAL CAPTURE & SHARP DROP EXECUTION
+     * ============================================================================
+     */
+    async function executeMoveSequence(move) {
+      if (isAnimating || gameOver) return;
+      isAnimating = true;
+      clearInterval(timerInterval);
+
+      const size = settings.boardSize;
+      const piece = board[move.from.r][move.from.c];
+      const pieceEl = pieceElements.get(piece.id);
+
+      selectedPiecePos = null;
+      clearHighlights();
+
+      if (pieceEl) pieceEl.classList.add('moving');
+
+      let currR = move.from.r;
+      let currC = move.from.c;
+      lastMoveSquares = [{ r: currR, c: currC }];
+
+      // Execute each hop one-by-one sequentially so every capture is distinctly seen!
+      for (let i = 0; i < move.steps.length; i++) {
+        const step = move.steps[i];
+        const cap = move.captures[i] || null;
+
+        // 1. Move piece coordinates in logical board
+        board[step.r][step.c] = piece;
+        board[currR][currC] = null;
+
+        // 2. Position piece sharply onto the intermediate or final square
+        if (pieceEl) {
+          positionPieceElement(pieceEl, step.r, step.c, size);
+        }
+
+        // Wait for crisp linear drop transition (145ms)
+        await sleep(145);
+
+        // 3. Sharp drop impact feedback + landing ring + sound
+        if (pieceEl) {
+          const body = pieceEl.querySelector('.piece-body');
+          body.classList.remove('piece-drop-impact');
+          void body.offsetWidth; // trigger reflow
+          body.classList.add('piece-drop-impact');
+        }
+        spawnLandingRing(step.r, step.c, size);
+
+        // 4. If this hop captured an enemy piece, remove it right now during this step!
+        if (cap && board[cap.r][cap.c]) {
+          const capturedPiece = board[cap.r][cap.c];
+          board[cap.r][cap.c] = null;
+
+          if (piece.player === 1) capturedByP1++;
+          else capturedByP2++;
+
+          sound.playCapture();
+          spawnCaptureBurst(cap.r, cap.c, size);
+
+          const capEl = pieceElements.get(capturedPiece.id);
+          if (capEl) {
+            capEl.classList.add('piece-captured');
+            setTimeout(() => capEl.remove(), 190);
+            pieceElements.delete(capturedPiece.id);
+          }
+        } else {
+          sound.playDrop();
+        }
+
+        currR = step.r;
+        currC = step.c;
+        lastMoveSquares.push({ r: currR, c: currC });
+
+        // Pause briefly between consecutive jumps in a multi-capture so the user clearly sees each landing
+        if (i < move.steps.length - 1) {
+          await sleep(190);
+        }
+      }
+
+      if (pieceEl) pieceEl.classList.remove('moving');
+
+      // 5. Check King Promotion at end of move sequence
+      if (!piece.king) {
+        if ((piece.player === 1 && currR === 0) || (piece.player === 2 && currR === size - 1)) {
+          piece.king = true;
+          sound.playKing();
+          renderPieceInner(pieceEl, piece);
+          if (pieceEl) {
+            const body = pieceEl.querySelector('.piece-body');
+            body.classList.remove('king-promotion');
+            void body.offsetWidth;
+            body.classList.add('king-promotion');
+          }
+          showToast(`${piece.player === 1 ? settings.p1Name : settings.p2Name} crowned a King!`);
+        }
+      }
+
+      turnCount++;
+      isAnimating = false;
+
+      // Check piece counts for immediate win
+      const counts = countPieces(board);
+      updatePieceCountsUI(counts);
+
+      if (counts.p1 === 0) {
+        endMatch(2, 'All Player 1 pieces captured');
+        return;
+      }
+      if (counts.p2 === 0) {
+        endMatch(1, 'All opponent pieces captured');
+        return;
+      }
+
+      // Advance Turn
+      currentTurn = currentTurn === 1 ? 2 : 1;
+      updateUI();
+      computeTurnState();
+      if (!gameOver) {
+        startTurnTimer();
+      }
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function countPieces(b) {
+      let p1 = 0, p2 = 0;
+      for (const row of b) {
+        for (const cell of row) {
+          if (cell) {
+            if (cell.player === 1) p1++;
+            else p2++;
+          }
+        }
+      }
+      return { p1, p2 };
+    }
+
+    /**
+     * ============================================================================
+     * 5. AI OPPONENT ENGINE (EASY, MEDIUM, HARD, MASTER)
+     * Minimax with Alpha-Beta Pruning & Positional Heuristics
+     * ============================================================================
+     */
+    function makeAIMove() {
+      const moves = generateAllLegalMoves(board, 2, settings.mandatory);
+      if (moves.length === 0) return;
+
+      let chosenMove = moves[0];
+
+      if (settings.aiLevel === 'easy') {
+        // Mostly random, slight preference for captures
+        const caps = moves.filter(m => m.captures.length > 0);
+        const pool = (caps.length > 0 && Math.random() < 0.65) ? caps : moves;
+        chosenMove = pool[Math.floor(Math.random() * pool.length)];
+      } else {
+        const depthMap = { medium: 2, hard: 4, master: 6 };
+        const maxDepth = depthMap[settings.aiLevel] || 3;
+        chosenMove = getBestMoveMinimax(board, maxDepth);
+      }
+
+      executeMoveSequence(chosenMove);
+    }
+
+    function getBestMoveMinimax(rootBoard, depth) {
+      const moves = generateAllLegalMoves(rootBoard, 2, settings.mandatory);
+      if (moves.length === 1) return moves[0];
+
+      // Sort captures first to improve alpha-beta pruning
+      moves.sort((a, b) => b.captures.length - a.captures.length);
+
+      let bestScore = -Infinity;
+      let bestMoves = [];
+
+      for (const move of moves) {
+        const simBoard = applyMoveSimulated(rootBoard, move);
+        const score = minimax(simBoard, depth - 1, -Infinity, Infinity, false);
+        if (score > bestScore) {
+          bestScore = score;
+          bestMoves = [move];
+        } else if (Math.abs(score - bestScore) < 0.01) {
+          bestMoves.push(move);
+        }
+      }
+
+      return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+
+    function minimax(simBoard, depth, alpha, beta, maximizingPlayer) {
+      const player = maximizingPlayer ? 2 : 1;
+      const moves = generateAllLegalMoves(simBoard, player, settings.mandatory);
+
+      if (depth === 0 || moves.length === 0) {
+        if (moves.length === 0) {
+          return maximizingPlayer ? -10000 - depth : 10000 + depth;
+        }
+        return evaluateBoard(simBoard);
+      }
+
+      moves.sort((a, b) => b.captures.length - a.captures.length);
+
+      if (maximizingPlayer) {
+        let maxEval = -Infinity;
+        for (const move of moves) {
+          const nextB = applyMoveSimulated(simBoard, move);
+          const ev = minimax(nextB, depth - 1, alpha, beta, false);
+          maxEval = Math.max(maxEval, ev);
+          alpha = Math.max(alpha, ev);
+          if (beta <= alpha) break;
+        }
+        return maxEval;
+      } else {
+        let minEval = Infinity;
+        for (const move of moves) {
+          const nextB = applyMoveSimulated(simBoard, move);
+          const ev = minimax(nextB, depth - 1, alpha, beta, true);
+          minEval = Math.min(minEval, ev);
+          beta = Math.min(beta, ev);
+          if (beta <= alpha) break;
+        }
+        return minEval;
+      }
+    }
+
+    function applyMoveSimulated(srcBoard, move) {
+      const size = srcBoard.length;
+      const b = cloneBoard(srcBoard);
+      const piece = b[move.from.r][move.from.c];
+      b[move.from.r][move.from.c] = null;
+
+      for (const cap of move.captures) {
+        b[cap.r][cap.c] = null;
+      }
+
+      const dest = move.to;
+      if (!piece.king) {
+        if ((piece.player === 1 && dest.r === 0) || (piece.player === 2 && dest.r === size - 1)) {
+          piece.king = true;
+        }
+      }
+      b[dest.r][dest.c] = piece;
+      return b;
+    }
+
+    function evaluateBoard(b) {
+      const size = b.length;
+      let score = 0;
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const p = b[r][c];
+          if (!p) continue;
+
+          // Base material + King bonus
+          let val = p.king ? 32 : 10;
+
+          // Advancement bonus
+          if (!p.king) {
+            val += p.player === 2 ? (r * 0.6) : ((size - 1 - r) * 0.6);
+          }
+
+          // Center control bonus
+          const centerDist = Math.abs(c - (size - 1) / 2);
+          val += (size / 2 - centerDist) * 0.35;
+
+          // Edge safety bonus
+          if (c === 0 || c === size - 1) val += 0.5;
+
+          score += (p.player === 2) ? val : -val;
+        }
+      }
+      return score;
+    }
+
+    /**
+     * ============================================================================
+     * 6. COUNTDOWN TIMER SYSTEM (AUTO-PASS TURN ON TIMEOUT)
+     * ============================================================================
+     */
+    function startTurnTimer() {
+      clearInterval(timerInterval);
+      const limit = settings.turnTimer;
+      const p1Box = document.getElementById('p1-timer-box');
+      const p2Box = document.getElementById('p2-timer-box');
+
+      if (!limit || limit <= 0) {
+        document.getElementById('p1-timer-val').textContent = '∞';
+        document.getElementById('p2-timer-val').textContent = '∞';
+        p1Box.style.opacity = currentTurn === 1 ? '1' : '0.35';
+        p2Box.style.opacity = currentTurn === 2 ? '1' : '0.35';
+        return;
+      }
+
+      timeRemaining = limit;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        if (isAnimating || gameOver) return;
+        timeRemaining--;
+
+        if (timeRemaining <= 5 && timeRemaining > 0) {
+          sound.playTick();
+        }
+
+        updateTimerDisplay();
+
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          handleTurnTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const p1Box = document.getElementById('p1-timer-box');
+      const p2Box = document.getElementById('p2-timer-box');
+      const p1Val = document.getElementById('p1-timer-val');
+      const p2Val = document.getElementById('p2-timer-val');
+
+      const activeVal = currentTurn === 1 ? p1Val : p2Val;
+      const inactiveVal = currentTurn === 1 ? p2Val : p1Val;
+
+      activeVal.textContent = `${timeRemaining}s`;
+      inactiveVal.textContent = `${settings.turnTimer}s`;
+
+      p1Box.style.opacity = currentTurn === 1 ? '1' : '0.35';
+      p2Box.style.opacity = currentTurn === 2 ? '1' : '0.35';
+
+      if (timeRemaining <= 5) {
+        activeVal.classList.add('text-red-400');
+      } else {
+        activeVal.classList.remove('text-red-400');
+      }
+    }
+
+    function handleTurnTimeout() {
+      sound.playTimeout();
+      selectedPiecePos = null;
+      clearHighlights();
+
+      const skippedName = currentTurn === 1 ? settings.p1Name : settings.p2Name;
+      currentTurn = currentTurn === 1 ? 2 : 1;
+      const nextName = currentTurn === 1 ? settings.p1Name : settings.p2Name;
+
+      showToast(`Time expired for ${skippedName}! ${nextName}'s turn.`);
+      updateUI();
+      computeTurnState();
+      if (!gameOver) {
+        startTurnTimer();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. BOARD RENDERING & INTERACTION HANDLERS
+     * ============================================================================
+     */
+    function renderBoardGrid() {
+      const grid = document.getElementById('board-grid');
+      const piecesLayer = document.getElementById('pieces-layer');
+      const size = settings.boardSize;
+
+      // Remove existing squares while keeping pieces-layer
+      Array.from(grid.querySelectorAll('.square')).forEach(sq => sq.remove());
+      grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      grid.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const sq = document.createElement('div');
+          const isDark = (r + c) % 2 === 1;
+          sq.className = `square ${isDark ? 'dark' : 'light'}`;
+          sq.dataset.r = r;
+          sq.dataset.c = c;
+          sq.addEventListener('click', () => onSquareClick(r, c));
+          grid.insertBefore(sq, piecesLayer);
+        }
+      }
+    }
+
+    function syncPiecesDOM(clearAll = false) {
+      const piecesLayer = document.getElementById('pieces-layer');
+      const size = settings.boardSize;
+
+      if (clearAll) {
+        piecesLayer.innerHTML = '';
+        pieceElements.clear();
+      }
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const piece = board[r][c];
+          if (!piece) continue;
+
+          let el = pieceElements.get(piece.id);
+          if (!el) {
+            el = document.createElement('div');
+            el.className = `checker-piece p${piece.player}`;
+            el.style.width = `${100 / size}%`;
+            el.style.height = `${100 / size}%`;
+            renderPieceInner(el, piece);
+            el.addEventListener('click', (e) => {
+              e.stopPropagation();
+              onPieceClick(piece.id);
+            });
+            piecesLayer.appendChild(el);
+            pieceElements.set(piece.id, el);
+          }
+          positionPieceElement(el, r, c, size);
+        }
+      }
+    }
+
+    function renderPieceInner(el, piece) {
+      const crownSVG = piece.king
+        ? `<svg class="w-[52%] h-[52%] text-amber-300 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+             <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+           </svg>`
+        : '';
+      el.innerHTML = `<div class="piece-body">${crownSVG}</div>`;
+    }
+
+    function positionPieceElement(el, r, c, size) {
+      el.style.transform = `translate(${c * 100}%, ${r * 100}%)`;
+    }
+
+    function spawnLandingRing(r, c, size) {
+      const sq = document.querySelector(`.square[data-r="${r}"][data-c="${c}"]`);
+      if (!sq) return;
+      const ring = document.createElement('div');
+      ring.className = 'landing-ring';
+      sq.appendChild(ring);
+      setTimeout(() => ring.remove(), 260);
+    }
+
+    function spawnCaptureBurst(r, c, size) {
+      const square = document.querySelector(`.square[data-r="${r}"][data-c="${c}"]`);
+      if (!square) return;
+      const burst = document.createElement('span');
+      burst.className = 'capture-burst';
+      burst.setAttribute('aria-hidden', 'true');
+      square.appendChild(burst);
+      setTimeout(() => burst.remove(), 420);
+    }
+
+    function onPieceClick(pieceId) {
+      if (isAnimating || gameOver) return;
+      if (settings.mode === 'ai' && currentTurn === 2) return;
+
+      // Find piece coordinates
+      let foundPos = null;
+      for (let r = 0; r < settings.boardSize; r++) {
+        for (let c = 0; c < settings.boardSize; c++) {
+          if (board[r][c] && board[r][c].id === pieceId) {
+            foundPos = { r, c };
+            break;
+          }
+        }
+      }
+      if (!foundPos) return;
+
+      const piece = board[foundPos.r][foundPos.c];
+      if (piece.player !== currentTurn) {
+        showToast(`It is ${currentTurn === 1 ? settings.p1Name : settings.p2Name}'s turn`);
+        return;
+      }
+
+      const pieceMoves = validMoves.filter(m => m.from.r === foundPos.r && m.from.c === foundPos.c);
+      if (pieceMoves.length === 0) {
+        const hasCaptures = validMoves.some(m => m.captures.length > 0);
+        if (settings.mandatory && hasCaptures) {
+          showToast('Mandatory capture active! Choose a highlighted piece that can jump.');
+        } else {
+          showToast('No legal moves for this piece.');
+        }
+        return;
+      }
+
+      selectedPiecePos = foundPos;
+      highlightSquaresAndPieces();
+    }
+
+    function onSquareClick(r, c) {
+      if (isAnimating || gameOver || !selectedPiecePos) return;
+      if (settings.mode === 'ai' && currentTurn === 2) return;
+
+      // Check if clicked square matches a valid move destination (or intermediate step if unique)
+      const candidateMoves = validMoves.filter(
+        m => m.from.r === selectedPiecePos.r && m.from.c === selectedPiecePos.c && m.to.r === r && m.to.c === c
+      );
+
+      if (candidateMoves.length > 0) {
+        // Pick the path with maximum captures if multiple paths end on same square
+        candidateMoves.sort((a, b) => b.captures.length - a.captures.length);
+        executeMoveSequence(candidateMoves[0]);
+      }
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll('.square').forEach(sq => {
+        sq.classList.remove('valid-move', 'valid-capture', 'last-move');
+      });
+      pieceElements.forEach(el => {
+        el.classList.remove('selected', 'must-capture');
+      });
+    }
+
+    function highlightSquaresAndPieces() {
+      clearHighlights();
+
+      // Highlight last move trail
+      for (const pos of lastMoveSquares) {
+        const sq = document.querySelector(`.square[data-r="${pos.r}"][data-c="${pos.c}"]`);
+        if (sq) sq.classList.add('last-move');
+      }
+
+      // Highlight pieces that must capture when mandatory captures are ON
+      const hasCaptures = validMoves.some(m => m.captures.length > 0);
+      if (settings.mandatory && hasCaptures) {
+        const jumpingOrigins = new Set(validMoves.map(m => `${m.from.r},${m.from.c}`));
+        jumpingOrigins.forEach(key => {
+          const [r, c] = key.split(',').map(Number);
+          const p = board[r][c];
+          if (p && pieceElements.has(p.id)) {
+            pieceElements.get(p.id).classList.add('must-capture');
+          }
+        });
+      }
+
+      // Highlight selected piece and its destinations
+      if (selectedPiecePos) {
+        const selPiece = board[selectedPiecePos.r][selectedPiecePos.c];
+        if (selPiece && pieceElements.has(selPiece.id)) {
+          pieceElements.get(selPiece.id).classList.add('selected');
+        }
+
+        const movesForSelected = validMoves.filter(
+          m => m.from.r === selectedPiecePos.r && m.from.c === selectedPiecePos.c
+        );
+
+        for (const m of movesForSelected) {
+          const destSq = document.querySelector(`.square[data-r="${m.to.r}"][data-c="${m.to.c}"]`);
+          if (destSq) {
+            destSq.classList.add('valid-move');
+            if (m.captures.length > 0) {
+              destSq.classList.add('valid-capture');
+            }
+          }
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. MATCH END & SCORE HISTORY RECORDING
+     * ============================================================================
+     */
+    function endMatch(winnerPlayer, reason) {
+      gameOver = true;
+      clearInterval(timerInterval);
+      clearHighlights();
+      sound.playWin();
+      celebrateVictory();
+
+      const winnerName = winnerPlayer === 1 ? settings.p1Name : settings.p2Name;
+      document.getElementById('gameover-title').textContent = `${winnerName} Wins!`;
+      document.getElementById('gameover-reason').textContent = reason;
+      document.getElementById('gameover-turns').textContent = turnCount;
+      document.getElementById('gameover-board').textContent = `${settings.boardSize}×${settings.boardSize}`;
+
+      document.getElementById('status-text').textContent = `Match Complete — ${winnerName} Won!`;
+      document.getElementById('status-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+
+      // Save to persistent history
+      const record = {
+        id: Date.now(),
+        winnerPlayer,
+        winnerName,
+        p1Name: settings.p1Name,
+        p2Name: settings.p2Name,
+        mode: settings.mode,
+        aiLevel: settings.aiLevel,
+        boardSize: settings.boardSize,
+        turns: turnCount,
+        date: new Date().toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+      };
+      matchHistory.unshift(record);
+      if (matchHistory.length > 50) matchHistory.pop();
+      saveHistory();
+
+      setTimeout(() => {
+        document.getElementById('modal-gameover').classList.add('celebrating');
+        openModal('modal-gameover');
+      }, 350);
+    }
+
+    function celebrateVictory() {
+      const colors = ['#fbbf24', '#34d399', '#60a5fa', '#f472b6', '#fb7185'];
+      for (let i = 0; i < 42; i++) {
+        const particle = document.createElement('span');
+        particle.className = 'confetti-piece';
+        particle.setAttribute('aria-hidden', 'true');
+        particle.style.left = `${Math.random() * 100}vw`;
+        particle.style.backgroundColor = colors[i % colors.length];
+        particle.style.setProperty('--confetti-drift', `${Math.random() * 180 - 90}px`);
+        particle.style.animationDelay = `${Math.random() * 0.55}s`;
+        document.body.appendChild(particle);
+      }
+      clearTimeout(celebrationTimeout);
+      celebrationTimeout = setTimeout(() => {
+        document.querySelectorAll('.confetti-piece').forEach(particle => particle.remove());
+      }, 3200);
+    }
+
+    /**
+     * ============================================================================
+     * 9. THEMES, AVATARS, AND UI SYNCHRONIZATION
+     * ============================================================================
+     */
+    function applyTheme(themeName) {
+      document.body.className = `theme-${themeName} flex flex-col min-h-screen`;
+      document.getElementById('quick-theme-label').textContent = themeName;
+
+      const decorLayer = document.getElementById('theme-decor-layer');
+      decorLayer.innerHTML = '';
+
+      const icons = {
+        christmas: ['❄️', '🎄', '✨'],
+        halloween: ['🎃', '🦇', '🕷️'],
+        easter: ['🥚', '🌸', '🐰']
+      };
+
+      if (icons[themeName]) {
+        const pool = icons[themeName];
+        for (let i = 0; i < 14; i++) {
+          const span = document.createElement('span');
+          span.className = 'decor-particle text-2xl';
+          span.textContent = pool[i % pool.length];
+          span.style.left = `${(i * 7.3) % 96}%`;
+          span.style.animationDuration = `${12 + (i % 7) * 2.5}s`;
+          span.style.animationDelay = `-${(i * 1.9) % 10}s`;
+          decorLayer.appendChild(span);
+        }
+      }
+    }
+
+    function renderAvatarHTML(avatarObj) {
+      if (!avatarObj) return PRESET_AVATARS[0].svg;
+      if (avatarObj.type === 'custom' && avatarObj.value) {
+        return `<img src="${avatarObj.value}" alt="Avatar" class="w-full h-full object-cover">`;
+      }
+      const found = PRESET_AVATARS.find(a => a.id === avatarObj.value);
+      return found ? found.svg : PRESET_AVATARS[0].svg;
+    }
+
+    function updatePieceCountsUI(counts = countPieces(board)) {
+      document.getElementById('p1-pieces-count').textContent = counts.p1;
+      document.getElementById('p2-pieces-count').textContent = counts.p2;
+
+      // Render mini captured pips
+      const p1Tray = document.getElementById('p1-captured-tray');
+      const p2Tray = document.getElementById('p2-captured-tray');
+      p1Tray.innerHTML = '';
+      p2Tray.innerHTML = '';
+
+      for (let i = 0; i < capturedByP1; i++) {
+        const pip = document.createElement('span');
+        pip.className = 'w-2.5 h-2.5 rounded-full inline-block border border-white/30';
+        pip.style.background = 'var(--p2-color)';
+        p1Tray.appendChild(pip);
+      }
+
+      for (let i = 0; i < capturedByP2; i++) {
+        const pip = document.createElement('span');
+        pip.className = 'w-2.5 h-2.5 rounded-full inline-block border border-white/30';
+        pip.style.background = 'var(--p1-color)';
+        p2Tray.appendChild(pip);
+      }
+    }
+
+    function updateUI() {
+      // Names & Avatars
+      document.getElementById('p1-name-display').textContent = settings.p1Name;
+      document.getElementById('p2-name-display').textContent = settings.p2Name;
+      document.getElementById('p1-avatar-display').innerHTML = renderAvatarHTML(settings.p1Avatar);
+      document.getElementById('p2-avatar-display').innerHTML = renderAvatarHTML(settings.p2Avatar);
+      document.getElementById('settings-p1-avatar').innerHTML = renderAvatarHTML(settings.p1Avatar);
+      document.getElementById('settings-p2-avatar').innerHTML = renderAvatarHTML(settings.p2Avatar);
+      document.getElementById('settings-p1-name').textContent = settings.p1Name;
+      document.getElementById('settings-p2-name').textContent = settings.p2Name;
+
+      // Badges
+      const p2Badge = document.getElementById('p2-badge');
+      p2Badge.textContent = settings.mode === 'ai' ? `AI • ${settings.aiLevel}` : 'Player 2';
+
+      const boardLabel = settings.boardSize === 6 ? '6×6 Mini' : (settings.boardSize === 8 ? '8×8 Standard' : '10×10 Intl');
+      document.getElementById('header-subtitle').textContent = `${boardLabel} • Offline`;
+      document.getElementById('badge-board').textContent = boardLabel;
+      document.getElementById('badge-mandatory').textContent = settings.mandatory ? 'ON' : 'OFF';
+      document.getElementById('badge-mandatory').className = `font-bold ${settings.mandatory ? 'text-emerald-400' : 'text-amber-400'}`;
+      document.getElementById('quick-mandatory-label').textContent = settings.mandatory ? 'ON' : 'OFF';
+      document.getElementById('quick-mandatory-label').className = settings.mandatory ? 'text-emerald-400' : 'text-amber-400';
+      document.getElementById('badge-timer').textContent = settings.turnTimer > 0 ? `${settings.turnTimer}s` : 'Off';
+
+      // Active Turn Card Highlight
+      const cardP1 = document.getElementById('card-p1');
+      const cardP2 = document.getElementById('card-p2');
+      if (currentTurn === 1) {
+        cardP1.classList.add('border-amber-400');
+        cardP1.classList.remove('border-transparent');
+        cardP2.classList.remove('border-amber-400');
+        cardP2.classList.add('border-transparent');
+      } else {
+        cardP2.classList.add('border-amber-400');
+        cardP2.classList.remove('border-transparent');
+        cardP1.classList.remove('border-amber-400');
+        cardP1.classList.add('border-transparent');
+      }
+
+      if (!gameOver) {
+        const activeName = currentTurn === 1 ? settings.p1Name : settings.p2Name;
+        const thinking = (settings.mode === 'ai' && currentTurn === 2) ? ' (Thinking...)' : '';
+        document.getElementById('status-text').textContent = `${activeName}'s Turn${thinking}`;
+      }
+
+      updatePieceCountsUI();
+    }
+
+    /**
+     * ============================================================================
+     * 10. MODALS, AVATAR UPLOAD & EVENT LISTENERS
+     * ============================================================================
+     */
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      if (id === 'modal-gameover') m.classList.remove('celebrating');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.style.opacity = '0';
+      }, 2400);
+    }
+
+    const TUTORIAL_STEPS = [
+      {
+        title: 'The goal',
+        description: 'Capture all of your opponent’s pieces or leave them with no legal moves. You play as Player 1 at the bottom of the board.',
+        tip: 'Choose a board size and opponent in Setup before starting if you want to customize your match.'
+      },
+      {
+        title: 'Take turns',
+        description: 'Players alternate turns. Select one of your pieces to see its legal destinations, then select a highlighted square to move.',
+        tip: 'The active player card and the status banner show whose turn it is.'
+      },
+      {
+        title: 'Move your pieces',
+        description: 'Regular pieces move one diagonal square forward onto an empty dark square. Your pieces move toward the opposite edge.',
+        tip: 'In this game, regular pieces may capture in any diagonal direction—even backward.'
+      },
+      {
+        title: 'Capture with a jump',
+        description: 'Jump diagonally over an adjacent opponent piece and land on the empty square beyond it. Captured pieces are removed from the board.',
+        tip: 'Captures are mandatory by default. Highlighted capture destinations show where you can jump.'
+      },
+      {
+        title: 'Keep jumping',
+        description: 'If your piece can capture again after landing, continue the same capture sequence. Finish the full sequence before your turn ends.',
+        tip: 'On the 10×10 board, kings can move and capture across multiple empty squares.'
+      },
+      {
+        title: 'Become a king',
+        description: 'Reach the far edge of the board to crown your piece. Kings move diagonally forward or backward and are much more powerful.',
+        tip: 'Plan ahead: protect your pieces, look for capture chains, and use kings to control the board.'
+      }
+    ];
+    let tutorialStep = 0;
+
+    function renderTutorialStep() {
+      const step = TUTORIAL_STEPS[tutorialStep];
+      document.getElementById('tutorial-step-count').textContent = `Step ${tutorialStep + 1} of ${TUTORIAL_STEPS.length}`;
+      document.getElementById('tutorial-step-title').textContent = step.title;
+      document.getElementById('tutorial-step-description').textContent = step.description;
+      document.getElementById('tutorial-tip').textContent = step.tip;
+      document.getElementById('tutorial-progress').style.width = `${((tutorialStep + 1) / TUTORIAL_STEPS.length) * 100}%`;
+      document.getElementById('btn-tutorial-prev').disabled = tutorialStep === 0;
+      document.getElementById('btn-tutorial-prev').classList.toggle('opacity-40', tutorialStep === 0);
+      document.getElementById('btn-tutorial-next').textContent = tutorialStep === TUTORIAL_STEPS.length - 1 ? 'Got it!' : 'Next';
+    }
+
+    function openTutorial() {
+      tutorialStep = 0;
+      isTutorialOpen = true;
+      clearInterval(timerInterval);
+      renderTutorialStep();
+      openModal('modal-tutorial');
+      document.getElementById('btn-tutorial-next').focus();
+    }
+
+    function closeTutorial() {
+      isTutorialOpen = false;
+      closeModal('modal-tutorial');
+      try {
+        localStorage.setItem('checkers_pro_tutorial_seen_v1', 'true');
+      } catch (e) {}
+      if (!gameOver) {
+        computeTurnState();
+        if (!gameOver) startTurnTimer();
+      }
+    }
+
+    // Settings Modal Sync
+    let draftSettings = { ...settings };
+
+    function openSettingsModal() {
+      draftSettings = { ...settings };
+      syncSettingsModalUI();
+      openModal('modal-settings');
+    }
+
+    function syncSettingsModalUI() {
+      document.querySelectorAll('.opt-mode').forEach(btn => {
+        const active = btn.dataset.mode === draftSettings.mode;
+        btn.style.background = active ? 'var(--accent)' : 'rgba(0,0,0,0.25)';
+      });
+      document.getElementById('ai-level-group').style.display = draftSettings.mode === 'ai' ? 'block' : 'none';
+
+      document.querySelectorAll('.opt-level').forEach(btn => {
+        const active = btn.dataset.level === draftSettings.aiLevel;
+        btn.style.background = active ? 'var(--accent)' : 'rgba(0,0,0,0.25)';
+      });
+
+      document.querySelectorAll('.opt-board').forEach(btn => {
+        const active = Number(btn.dataset.board) === draftSettings.boardSize;
+        btn.style.background = active ? 'var(--accent)' : 'rgba(0,0,0,0.25)';
+      });
+
+      document.querySelectorAll('.opt-timer').forEach(btn => {
+        const active = Number(btn.dataset.timer) === draftSettings.turnTimer;
+        btn.style.background = active ? 'var(--accent)' : 'rgba(0,0,0,0.25)';
+      });
+
+      document.querySelectorAll('.opt-theme').forEach(btn => {
+        const active = btn.dataset.theme === draftSettings.theme;
+        btn.style.background = active ? 'var(--accent)' : 'rgba(0,0,0,0.25)';
+      });
+
+      document.getElementById('setting-mandatory').checked = draftSettings.mandatory;
+    }
+
+    document.querySelectorAll('.opt-mode').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftSettings.mode = btn.dataset.mode;
+        if (draftSettings.mode === 'pvp' && draftSettings.p2Name === 'Computer AI') {
+          draftSettings.p2Name = 'Player 2';
+        } else if (draftSettings.mode === 'ai' && draftSettings.p2Name === 'Player 2') {
+          draftSettings.p2Name = 'Computer AI';
+        }
+        syncSettingsModalUI();
+      });
+    });
+
+    document.querySelectorAll('.opt-level').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftSettings.aiLevel = btn.dataset.level;
+        syncSettingsModalUI();
+      });
+    });
+
+    document.querySelectorAll('.opt-board').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftSettings.boardSize = Number(btn.dataset.board);
+        syncSettingsModalUI();
+      });
+    });
+
+    document.querySelectorAll('.opt-timer').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftSettings.turnTimer = Number(btn.dataset.timer);
+        syncSettingsModalUI();
+      });
+    });
+
+    document.querySelectorAll('.opt-theme').forEach(btn => {
+      btn.addEventListener('click', () => {
+        draftSettings.theme = btn.dataset.theme;
+        applyTheme(draftSettings.theme);
+        syncSettingsModalUI();
+      });
+    });
+
+    document.getElementById('btn-apply-start').addEventListener('click', () => {
+      draftSettings.mandatory = document.getElementById('setting-mandatory').checked;
+      settings = { ...settings, ...draftSettings };
+      saveSettings();
+      closeModal('modal-settings');
+      initGame();
+    });
+
+    // Avatar Customization Modal
+    let editingPlayerNum = 1;
+    let draftAvatar = null;
+
+    function openAvatarModal(playerNum) {
+      editingPlayerNum = playerNum;
+      document.getElementById('avatar-modal-title').textContent = `Customize Player ${playerNum}`;
+      document.getElementById('input-player-name').value = playerNum === 1 ? settings.p1Name : settings.p2Name;
+      draftAvatar = { ...(playerNum === 1 ? settings.p1Avatar : settings.p2Avatar) };
+
+      const grid = document.getElementById('preset-avatars-grid');
+      grid.innerHTML = '';
+      PRESET_AVATARS.forEach(av => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `aspect-square rounded-2xl overflow-hidden border-2 transition ${
+          draftAvatar.type === 'preset' && draftAvatar.value === av.id ? 'border-amber-400 scale-105' : 'border-white/15 opacity-80 hover:opacity-100'
+        }`;
+        btn.innerHTML = av.svg;
+        btn.addEventListener('click', () => {
+          draftAvatar = { type: 'preset', value: av.id };
+          openAvatarModal(playerNum);
+        });
+        grid.appendChild(btn);
+      });
+
+      openModal('modal-avatar');
+    }
+
+    document.getElementById('input-avatar-upload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        // Resize image via offscreen canvas to keep localStorage lightweight
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 128;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 128, 128);
+          draftAvatar = { type: 'custom', value: canvas.toDataURL('image/jpeg', 0.82) };
+          showToast('Custom image loaded!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-save-avatar').addEventListener('click', () => {
+      const cleanName = document.getElementById('input-player-name').value.trim() || `Player ${editingPlayerNum}`;
+      if (editingPlayerNum === 1) {
+        settings.p1Name = cleanName;
+        settings.p1Avatar = draftAvatar;
+      } else {
+        settings.p2Name = cleanName;
+        settings.p2Avatar = draftAvatar;
+      }
+      saveSettings();
+      updateUI();
+      closeModal('modal-avatar');
+      showToast('Player profile updated');
+    });
+
+    // Score History Modal
+    function openHistoryModal() {
+      const p1Wins = matchHistory.filter(m => m.winnerPlayer === 1).length;
+      const p2Wins = matchHistory.filter(m => m.winnerPlayer === 2).length;
+      document.getElementById('stat-p1-wins').textContent = p1Wins;
+      document.getElementById('stat-p2-wins').textContent = p2Wins;
+      document.getElementById('stat-total-games').textContent = matchHistory.length;
+
+      const list = document.getElementById('history-list');
+      list.innerHTML = '';
+
+      if (matchHistory.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 text-xs opacity-60">No completed matches yet. Finish a game to record scores!</div>`;
+      } else {
+        matchHistory.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-xl bg-black/25 border border-white/10 flex items-center justify-between gap-2 text-xs';
+          const modeLabel = item.mode === 'ai' ? `vs AI (${item.aiLevel})` : '2-Player';
+          row.innerHTML = `
+            <div>
+              <div class="font-bold text-sm flex items-center gap-1.5">
+                <span class="text-amber-400">🏆 ${item.winnerName}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 font-normal">${item.boardSize}×${item.boardSize}</span>
+              </div>
+              <div class="opacity-70 mt-0.5">${item.p1Name} vs ${item.p2Name} • ${modeLabel}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-bold">${item.turns} turns</div>
+              <div class="text-[10px] opacity-60">${item.date}</div>
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      openModal('modal-history');
+    }
+
+    document.getElementById('btn-clear-history').addEventListener('click', () => {
+      matchHistory = [];
+      saveHistory();
+      openHistoryModal();
+      showToast('Match history cleared');
+    });
+
+    // Header & Quick Controls
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sound.muted = !sound.muted;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', sound.muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !sound.muted);
+      showToast(sound.muted ? 'Sound Muted' : 'Sound Enabled');
+    });
+
+    document.getElementById('btn-tutorial').addEventListener('click', openTutorial);
+    document.getElementById('btn-tutorial-close').addEventListener('click', closeTutorial);
+    document.getElementById('btn-tutorial-skip').addEventListener('click', closeTutorial);
+    document.getElementById('btn-tutorial-prev').addEventListener('click', () => {
+      if (tutorialStep > 0) {
+        tutorialStep--;
+        renderTutorialStep();
+      }
+    });
+    document.getElementById('btn-tutorial-next').addEventListener('click', () => {
+      if (tutorialStep < TUTORIAL_STEPS.length - 1) {
+        tutorialStep++;
+        renderTutorialStep();
+      } else {
+        closeTutorial();
+      }
+    });
+
+    document.getElementById('btn-history').addEventListener('click', openHistoryModal);
+    document.getElementById('btn-settings').addEventListener('click', openSettingsModal);
+    document.getElementById('btn-new-game').addEventListener('click', () => {
+      initGame();
+      showToast('Started new match');
+    });
+
+    document.getElementById('btn-toggle-mandatory-quick').addEventListener('click', () => {
+      settings.mandatory = !settings.mandatory;
+      saveSettings();
+      selectedPiecePos = null;
+      updateUI();
+      computeTurnState();
+      showToast(`Mandatory captures turned ${settings.mandatory ? 'ON' : 'OFF'}`);
+    });
+
+    document.getElementById('btn-theme-cycle').addEventListener('click', () => {
+      const themes = ['wood', 'slate', 'christmas', 'halloween', 'easter'];
+      const nextIdx = (themes.indexOf(settings.theme) + 1) % themes.length;
+      settings.theme = themes[nextIdx];
+      saveSettings();
+      applyTheme(settings.theme);
+      showToast(`Theme: ${settings.theme.toUpperCase()}`);
+    });
+
+    // Boot Game on Window Load
+    window.addEventListener('load', () => {
+      initGame();
+      try {
+        if (localStorage.getItem('checkers_pro_tutorial_seen_v1') !== 'true') {
+          setTimeout(openTutorial, 450);
+        }
+      } catch (e) {
+        setTimeout(openTutorial, 450);
+      }
+    });
+  </script>
+</body>
+</html>
